@@ -56,8 +56,8 @@ void gambarPanelObjek() {
   text("Animasi [Spasi]: " + statusGerak, x + 16, y + 80);
 
   fill(203, 213, 225);
-  text("Pilih: Klik / [1-3] / [Tab]  |  Putar: Drag / Panah", x + 16, y + 102);
-  text("Zoom: Scroll / [ ]  |  Reset: [R]", x + 16, y + 120);
+  text("Pilih: Klik / [1-3] |  Putar: Drag / Panah", x + 16, y + 102);
+  text("Zoom: Scroll |  Reset: [R]", x + 16, y + 120);
 }
 
 void gambarPanelLampu() {

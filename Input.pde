@@ -56,8 +56,6 @@ void keyPressed() {
     objekTerpilih = 1;
   } else if (key == '3') {
     objekTerpilih = 2;
-  } else if (key == TAB) {
-    objekTerpilih = (objekTerpilih + 1) % 3;
   } else if (key == ' ') {
     autoRotasi = !autoRotasi;
   } else if (key == 'a' || key == 'A') {
@@ -74,10 +72,6 @@ void keyPressed() {
     kecerahan = constrain(kecerahan + 0.1, CERAH_MIN, CERAH_MAX);
   } else if (key == '-' || key == '_') {
     kecerahan = constrain(kecerahan - 0.1, CERAH_MIN, CERAH_MAX);
-  } else if (key == '[') {
-    zoomZ = constrain(zoomZ - 25, ZOOM_MIN, ZOOM_MAX);
-  } else if (key == ']') {
-    zoomZ = constrain(zoomZ + 25, ZOOM_MIN, ZOOM_MAX);
   } else if (key == 'r' || key == 'R') {
     resetState();
   } else if (key == CODED) {
