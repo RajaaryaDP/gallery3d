@@ -70,8 +70,6 @@ void keyPressed() {
     orbitLampu = !orbitLampu;
   } else if (key == 'w' || key == 'W') {
     indexWarna = (indexWarna + 1) % warnaLampu.length;
-  } else if (key == 'p' || key == 'P') {
-    pakaiOrtho = !pakaiOrtho;
   } else if (key == '+' || key == '=') {
     kecerahan = constrain(kecerahan + 0.1, CERAH_MIN, CERAH_MAX);
   } else if (key == '-' || key == '_') {

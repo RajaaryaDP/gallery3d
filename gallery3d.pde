@@ -20,7 +20,6 @@ void draw() {
   updateKursor();
 
   background(20, 25, 35);
-  aturProyeksi();
 
   pushMatrix();
   translate(width * 0.5, height * 0.5 + 62, zoomZ);
@@ -32,16 +31,6 @@ void draw() {
   popMatrix();
 
   gambarHUD();
-}
-
-void aturProyeksi() {
-  if (pakaiOrtho) {
-    float halfW = width * 0.52;
-    float halfH = height * 0.52;
-    ortho(-halfW, halfW, -halfH, halfH, -1500, 1500);
-  } else {
-    perspective();
-  }
 }
 
 void aturPencahayaan() {

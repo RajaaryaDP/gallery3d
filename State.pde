@@ -23,7 +23,6 @@ float[] layarY = new float[3];
 
 int objekTerpilih;
 boolean autoRotasi;
-boolean pakaiOrtho;
 float zoomZ;
 
 boolean lampuAmbient;
@@ -49,7 +48,6 @@ void initPalette() {
 void resetState() {
   objekTerpilih = 0;
   autoRotasi = true;
-  pakaiOrtho = false;
   zoomZ = 0;
 
   for (int i = 0; i < 3; i++) {

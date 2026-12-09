@@ -6,8 +6,6 @@ void initHUD() {
 
 void gambarHUD() {
   hint(DISABLE_DEPTH_TEST);
-  // Restore default perspective and camera so HUD stays aligned in ortho mode.
-  perspective();
   camera();
   noLights();
   emissive(0);
@@ -57,11 +55,6 @@ void gambarPanelObjek() {
   fill(autoRotasi ? color(110, 231, 183) : color(252, 165, 165));
   text("Animasi [Spasi]: " + statusGerak, x + 16, y + 80);
 
-  fill(203, 213, 225);
-  textAlign(RIGHT, TOP);
-  text("Proyeksi [P]: " + (pakaiOrtho ? "Ortografis" : "Perspektif"), x + w - 16, y + 80);
-
-  textAlign(LEFT, TOP);
   fill(203, 213, 225);
   text("Pilih: Klik / [1-3] / [Tab]  |  Putar: Drag / Panah", x + 16, y + 102);
   text("Zoom: Scroll / [ ]  |  Reset: [R]", x + 16, y + 120);
