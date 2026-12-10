@@ -4,7 +4,7 @@ PImage texBatu;
 PGraphics texLantai;
 
 // Membuat seluruh tekstur sekali saja saat setup() lewat kode tanpa file gambar eksternal.
-// Alur: buat gambar batik, planet, dan batu (PImage 200x200), lalu buat pola ubin lantai (PGraphics 256x256).
+// Alur: buat tekstur batik, planet, dan batu (200x200), lalu buat pola ubin lantai (256x256).
 void initTextures() {
   texBatik = buatTeksturBatik(200);
   texPlanet = buatTeksturPlanet(200);
@@ -12,77 +12,95 @@ void initTextures() {
   texLantai = buatTeksturLantai(256);
 }
 
-// Membuat tekstur batik dengan mewarnai tiap piksel satu per satu.
-// Alur: siapkan gambar kosong -> loop semua titik (x, y) -> tepi 10 piksel diberi bingkai emas, bagian tengah diwarnai emas/biru/cokelat sesuai pola gelombang -> simpan piksel.
+// Membuat tekstur batik motif ceplok 4x4 + bingkai emas menggunakan PGraphics.
+// Alur: isi latar cokelat -> loop 4x4 petak dan gambar 3 lingkaran konsentris di titik tengah (cx, cy) -> tambah bingkai emas di tepi.
 PImage buatTeksturBatik(int sz) {
-  PImage img = createImage(sz, sz, RGB);
-  img.loadPixels();
-  for (int y = 0; y < sz; y++) {
-    for (int x = 0; x < sz; x++) {
-      // Nilai gelombang sin*cos menciptakan pola bintik simetris berulang.
-      float pola = sin((x + y) * 0.14) * cos((x - y) * 0.14);
-      if (x < 10 || y < 10 || x > sz - 10 || y > sz - 10) {
-        img.pixels[y * sz + x] = color(215, 170, 75);
-      } else if (pola > 0.25) {
-        img.pixels[y * sz + x] = color(220, 175, 80);
-      } else if (pola < -0.25) {
-        img.pixels[y * sz + x] = color(28, 52, 96);
-      } else {
-        img.pixels[y * sz + x] = color(62, 38, 30);
-      }
+  PGraphics pg = createGraphics(sz, sz);
+  pg.beginDraw();
+  pg.background(62, 38, 30);          // Latar cokelat batik
+  pg.noStroke();
+
+  int jumlah = 4;
+  float petak = sz / (float) jumlah;
+  for (int y = 0; y < jumlah; y++) {
+    for (int x = 0; x < jumlah; x++) {
+      float cx = x * petak + petak * 0.5;
+      float cy = y * petak + petak * 0.5;
+
+      pg.fill(28, 52, 96);            // Lingkaran luar biru tua
+      pg.ellipse(cx, cy, petak * 0.82, petak * 0.82);
+
+      pg.fill(220, 175, 80);          // Motif tengah emas
+      pg.ellipse(cx, cy, petak * 0.44, petak * 0.44);
+
+      pg.fill(62, 38, 30);            // Titik pusat cokelat
+      pg.ellipse(cx, cy, petak * 0.16, petak * 0.16);
     }
   }
-  img.updatePixels();
-  return img;
+
+  // Bingkai emas di tepi
+  pg.noFill();
+  pg.stroke(215, 170, 75);
+  pg.strokeWeight(18);
+  pg.rect(0, 0, sz, sz);
+
+  pg.endDraw();
+  return pg;
 }
 
-// Membuat tekstur permukaan planet memakai pola acak halus (Perlin noise).
-// Alur: kunci pola acak lewat noiseSeed(12) agar bentuk benua selalu sama -> warna putih di kutub atas/bawah -> bagi sisanya jadi laut, daratan, dan gunung berdasarkan tinggi nilai noise.
+// Membuat tekstur permukaan planet berlapis menggunakan PGraphics.
+// Alur: isi laut biru -> gambar elips benua hijau dan gurun cokelat -> tambah persegi putih di tepi atas dan bawah sebagai kutub.
 PImage buatTeksturPlanet(int sz) {
-  PImage img = createImage(sz, sz, RGB);
-  img.loadPixels();
-  noiseSeed(12);
-  for (int y = 0; y < sz; y++) {
-    for (int x = 0; x < sz; x++) {
-      // Nilai n (0 sampai 1) dipakai seperti peta ketinggian wilayah.
-      float n = noise(x * 0.035, y * 0.035);
-      if (y < 16 || y > sz - 16) {
-        img.pixels[y * sz + x] = color(235, 245, 255);
-      } else if (n < 0.48) {
-        img.pixels[y * sz + x] = color(25, 105, 185);
-      } else if (n < 0.65) {
-        img.pixels[y * sz + x] = color(65, 155, 85);
-      } else {
-        img.pixels[y * sz + x] = color(185, 165, 120);
-      }
-    }
-  }
-  img.updatePixels();
-  return img;
+  PGraphics pg = createGraphics(sz, sz);
+  pg.beginDraw();
+  pg.background(25, 105, 185);        // Laut biru
+  pg.noStroke();
+
+  // Daratan / benua hijau
+  pg.fill(65, 155, 85);
+  pg.ellipse(sz * 0.28, sz * 0.38, sz * 0.38, sz * 0.22);
+  pg.ellipse(sz * 0.72, sz * 0.46, sz * 0.40, sz * 0.26);
+  pg.ellipse(sz * 0.52, sz * 0.72, sz * 0.34, sz * 0.20);
+
+  // Gurun cokelat di atas benua
+  pg.fill(185, 165, 120);
+  pg.ellipse(sz * 0.32, sz * 0.40, sz * 0.16, sz * 0.09);
+  pg.ellipse(sz * 0.74, sz * 0.48, sz * 0.18, sz * 0.11);
+
+  // Salju kutub utara dan selatan
+  pg.fill(235, 245, 255);
+  pg.rect(0, 0, sz, 18);
+  pg.rect(0, sz - 18, sz, 18);
+
+  pg.endDraw();
+  return pg;
 }
 
-// Membuat tekstur dinding batu bata selang-seling untuk piramida.
-// Alur: bagi baris tiap 25 piksel -> geser posisi bata di baris ganjil -> beri warna gelap di garis semen -> beri warna batu pasir bervariasi noise di badan bata.
+// Membuat tekstur dinding batu bata 8x4 berselang-seling menggunakan PGraphics.
+// Alur: isi latar cokelat gelap sebagai celah nat -> gambar bata per baris (baris ganjil digeser setengah lebar) dengan dua gradasi warna.
 PImage buatTeksturBatu(int sz) {
-  PImage img = createImage(sz, sz, RGB);
-  img.loadPixels();
-  noiseSeed(24);
-  for (int y = 0; y < sz; y++) {
-    // Baris ganjil digeser 25 piksel supaya sambungan bata berselang-seling seperti tembok asli.
-    int baris = y / 25;
-    int geser = (baris % 2 == 0) ? 0 : 25;
-    for (int x = 0; x < sz; x++) {
-      boolean garis = (y % 25 < 3) || ((x + geser) % 50 < 3);
-      if (garis) {
-        img.pixels[y * sz + x] = color(128, 108, 82);
-      } else {
-        float variasi = noise(x * 0.08, y * 0.08) * 38;
-        img.pixels[y * sz + x] = color(206 + variasi, 178 + variasi, 130 + variasi);
-      }
+  PGraphics pg = createGraphics(sz, sz);
+  pg.beginDraw();
+  pg.background(128, 108, 82);        // Warna nat (celah antar bata)
+  pg.noStroke();
+
+  int baris = 8;
+  int kolom = 4;
+  int tinggi = sz / baris;
+  int lebar = sz / kolom;
+  int nat = 3;
+
+  for (int b = 0; b < baris; b++) {
+    int geser = (b % 2 == 0) ? 0 : lebar / 2;
+    for (int k = -1; k <= kolom; k++) {
+      boolean terang = ((b + k) % 2 == 0);
+      pg.fill(terang ? color(222, 194, 146) : color(206, 178, 130));
+      pg.rect(k * lebar + geser + nat, b * tinggi + nat, lebar - nat, tinggi - nat);
     }
   }
-  img.updatePixels();
-  return img;
+
+  pg.endDraw();
+  return pg;
 }
 
 // Membuat gambar ubin lantai 8x8 menggunakan kanvas 2D tersembunyi (PGraphics).
@@ -92,13 +110,16 @@ PGraphics buatTeksturLantai(int sz) {
   pg.beginDraw();
   pg.background(36, 42, 56);
   pg.noStroke();
+
   int petak = sz / 8;
   for (int y = 0; y < 8; y++) {
     for (int x = 0; x < 8; x++) {
-      pg.fill((x + y) % 2 == 0 ? color(42, 49, 65) : color(34, 40, 54));
+      boolean terang = ((x + y) % 2 == 0);
+      pg.fill(terang ? color(42, 49, 65) : color(34, 40, 54));
       pg.rect(x * petak, y * petak, petak, petak);
     }
   }
+
   // Tambah garis tipis pembatas ubin secara vertikal dan horizontal.
   pg.stroke(56, 65, 84);
   pg.strokeWeight(1);
@@ -106,6 +127,7 @@ PGraphics buatTeksturLantai(int sz) {
     pg.line(i, 0, i, sz);
     pg.line(0, i, sz, i);
   }
+
   pg.endDraw();
   return pg;
 }
@@ -126,15 +148,19 @@ void gambarLantaiGaleri() {
   popMatrix();
 
   // Tempel tekstur ubin sedikit di atas balok (y = 88.6) dengan normal ke atas (-1) agar terkena cahaya dan tidak berkedip.
+  float halfW = 412;
+  float halfD = 192;
+  float yAtas = 88.6;
+
   noTint();
   textureMode(NORMAL);
   beginShape(QUADS);
   texture(texLantai);
   normal(0, -1, 0);
-  vertex(-412, 88.6, -192, 0, 0);
-  vertex( 412, 88.6, -192, 1, 0);
-  vertex( 412, 88.6,  192, 1, 1);
-  vertex(-412, 88.6,  192, 0, 1);
+  vertex(-halfW, yAtas, -halfD, 0, 0);
+  vertex( halfW, yAtas, -halfD, 1, 0);
+  vertex( halfW, yAtas,  halfD, 1, 1);
+  vertex(-halfW, yAtas,  halfD, 0, 1);
   endShape();
   popStyle();
 }
