@@ -130,75 +130,72 @@ PShape buatPiramida(float lebar, float tinggi, PImage tex) {
 // Menggambar ketiga dudukan beserta objek pamerannya di setiap frame.
 // Alur per objek: simpan posisi -> geser ke kiri/tengah/kanan -> gambar dudukan dan cincin fokus -> gambar bayangan semu -> naik ke posisi objek -> catat titik klik layar -> perbesar, putar, dan cetak bentuk 3D -> kembalikan posisi.
 void gambarSemuaObjek() {
-  for (int i = 0; i < 3; i++) {
-    // e adalah nilai slider halus 0 (tidak dipilih) sampai 1 (dipilih penuh).
-    float e = easeOutQuad(fokus[i]);
-    boolean dipilih = (i == objekTerpilih);
+  for (int i = 0; i < 3; i++) { // Ulangi untuk 3 objek: 0 = Kubus, 1 = Bola, 2 = Piramida
+    float e = easeOutQuad(fokus[i]); // Nilai slider halus 0 (tidak dipilih) sampai 1 (dipilih penuh)
+    boolean dipilih = (i == objekTerpilih); // Penanda apakah objek ke-i sedang aktif dipilih
 
-    // Isolasi posisi objek ke-i supaya pergeserannya tidak mengacaukan objek lain.
-    pushMatrix();
-    translate(POSISI_X[i], 0, lerp(0, 48, e));
+    pushMatrix(); // Simpan titik nol panggung agar pergeseran objek ini tidak menular ke objek berikutnya
+    translate(POSISI_X[i], 0, lerp(0, 48, e)); // Geser kiri/tengah/kanan, lalu maju +48px mendekati kamera saat dipilih
 
     // Gambar dudukan di ruang sendiri agar dudukan tetap diam dan tidak ikut membesar atau berputar bersama objek.
-    pushMatrix();
-    translate(0, 68, 0);
-    noStroke();
-    fill(lerpColor(color(58, 65, 80), color(94, 108, 132), e));
-    specular(70, 75, 85);
-    shininess(10);
-    shape(shapePedestal);
+    pushMatrix(); // Simpan posisi meja ke-i sebelum turun menggambar dudukan
+    translate(0, 68, 0); // Turun ke bawah sejauh 68px (di Processing, Y positif = ke bawah)
+    noStroke(); // Hilangkan garis tepi kotak dudukan
+    fill(lerpColor(color(58, 65, 80), color(94, 108, 132), e)); // Warna dudukan mencerah pelan saat dipilih
+    specular(70, 75, 85); // Pantulan kilap redup abu kebiruan untuk dudukan
+    shininess(10); // Kilap batu halus sedang
+    shape(shapePedestal); // Cetak bentuk dudukan 3 tingkat yang sudah dibuat di setup()
 
     // Saat objek mulai fokus (e > 0.05), gambar cincin kuning mendatar di atas dudukan yang transparansinya mengikuti e.
     if (e > 0.05) {
-      translate(0, -23.5, 0);
-      rotateX(HALF_PI);
-      noFill();
-      stroke(245, 196, 105, int(235 * e));
-      strokeWeight(dipilih ? 3 : 2);
-      ellipse(0, 0, 124, 124);
+      translate(0, -23.5, 0); // Naik tepat ke permukaan atas dudukan (-23.5px dari pusat dudukan)
+      rotateX(HALF_PI); // Putar 90 derajat (HALF_PI) agar lingkaran tidur mendatar di atas dudukan
+      noFill(); // Kosongkan bagian tengah lingkaran supaya hanya terlihat garis cincinnya
+      stroke(245, 196, 105, int(235 * e)); // Warna cincin emas kuning, transparansi muncul halus mengikuti e
+      strokeWeight(dipilih ? 3 : 2); // Garis sedikit lebih tebal (3px) saat objek benar-benar terpilih
+      ellipse(0, 0, 124, 124); // Gambar cincin fokus diameter 124px
     }
-    popMatrix();
+    popMatrix(); // Kembalikan posisi dari dudukan ke posisi meja ke-i sebelum menggambar objek
 
     // Hitung gerak naik-turun melayang dan tambahan angkatan saat dipilih, lalu gambar bayangan semu di atas dudukan.
-    float melayang = sin(waktuAnimasi * 2.4 + i) * 7.0;
-    float angkat = lerp(0, -12, e);
-    gambarBayanganSemu(melayang + angkat);
+    float melayang = sin(waktuAnimasi * 2.4 + i) * 7.0; // Gerak naik-turun mulus 7px (+ i agar tiap objek tidak serempak)
+    float angkat = lerp(0, -12, e); // Angkat objek tambahan -12px ke atas saat dipilih
+    gambarBayanganSemu(melayang + angkat); // Gambar bayangan di atas dudukan sesuai ketinggian objek saat ini
 
     // Pindahkan titik pusat ke tengah objek, lalu simpan posisi 2D-nya di layar agar bisa dideteksi saat diklik mouse.
-    translate(0, -35 + melayang + angkat, 0);
-    layarX[i] = screenX(0, 0, 0);
-    layarY[i] = screenY(0, 0, 0);
+    translate(0, -35 + melayang + angkat, 0); // Naik ke posisi melayang objek di atas dudukan
+    layarX[i] = screenX(0, 0, 0); // Catat koordinat X 2D pusat objek di layar untuk deteksi klik mouse
+    layarY[i] = screenY(0, 0, 0); // Catat koordinat Y 2D pusat objek di layar untuk deteksi klik mouse
 
     // Terapkan skala membesar saat fokus (1.0 ke 1.18) dan putar objek di tempatnya sendiri.
-    scale(lerp(1.0, 1.18, e));
-    rotateX(rotX[i]);
-    rotateY(rotY[i]);
+    scale(lerp(1.0, 1.18, e)); // Perbesar ukuran dari 100% menjadi 118% saat dipilih
+    rotateX(rotX[i]); // Putar kemiringan atas-bawah sesuai hasil drag mouse atau tombol panah
+    rotateY(rotY[i]); // Putar kiri-kanan sesuai animasi otomatis (dt) atau drag mouse
 
-    noStroke();
-    fill(255);
+    noStroke(); // Matikan garis tepi sebelum mencetak model
+    fill(255); // Putih netral supaya warna tekstur objek tampil sesuai aslinya
     if (i == 0) {
-      shape(shapeKubus);
+      shape(shapeKubus); // Jika i = 0, cetak Kubus Batik
     } else if (i == 1) {
-      shape(shapeBola);
+      shape(shapeBola); // Jika i = 1, cetak Bola Planet
     } else {
-      shape(shapePiramida);
+      shape(shapePiramida); // Jika i = 2, cetak Piramida Batu
     }
-    popMatrix();
+    popMatrix(); // Kembalikan titik nol ke tengah panggung untuk objek berikutnya
   }
 }
 
 // Menggambar lingkaran gelap transparan di atas dudukan sebagai bayangan semu (bukan bayangan fisik dari arah lampu).
 // Alur: geser ke permukaan atas dudukan -> rebahkan lingkaran 90 derajat -> kecilkan ukuran saat objek naik tinggi -> gambar elips.
 void gambarBayanganSemu(float offsetY) {
-  pushStyle();
-  pushMatrix();
-  translate(0, 44.5, 0);
-  rotateX(HALF_PI);
-  noStroke();
-  // Ubah ketinggian objek menjadi skala bayangan: makin tinggi objek naik, bayangan makin mengecil.
-  float s = constrain(map(offsetY, -20, 10, 0.78, 1.05), 0.72, 1.08);
-  fill(8, 12, 20, 125);
-  ellipse(0, 0, 86 * s, 86 * s);
-  popMatrix();
-  popStyle();
+  pushStyle(); // Simpan pengaturan warna/stroke agar tidak memengaruhi objek setelahnya
+  pushMatrix(); // Simpan posisi meja ke-i sebelum turun ke permukaan dudukan
+  translate(0, 44.5, 0); // Turun ke permukaan atas dudukan (y = 44.5)
+  rotateX(HALF_PI); // Rebahkan lingkaran 90 derajat supaya menempel rata di atas dudukan
+  noStroke(); // Hilangkan garis pinggir elips bayangan
+  float s = constrain(map(offsetY, -20, 10, 0.78, 1.05), 0.72, 1.08); // Makin tinggi objek naik (minus), skala bayangan makin mengecil
+  fill(8, 12, 20, 125); // Warna gelap semi-transparan (alpha 125 dari 255) sebagai ilusi bayangan
+  ellipse(0, 0, 86 * s, 86 * s); // Gambar elips bayangan dengan ukuran dasar 86px dikali skala s
+  popMatrix(); // Kembalikan posisi dari dudukan ke posisi meja ke-i
+  popStyle(); // Kembalikan pengaturan warna/stroke sebelumnya
 }
