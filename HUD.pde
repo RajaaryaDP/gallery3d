@@ -1,9 +1,12 @@
 PFont hudFont;
 
+// Menyiapkan font halus ukuran 18 sekali di awal agar tulisan judul HUD tetap tajam dan tidak pecah.
 void initHUD() {
   hudFont = createFont("SansSerif", 18, true);
 }
 
+// Menggambar lapisan info 2D (HUD) di atas layar 3D setiap frame.
+// Alur: matikan cek kedalaman 3D -> reset kamera ke 2D dan matikan lampu -> gambar panel kiri dan kanan -> aktifkan lagi cek kedalaman untuk frame 3D berikutnya.
 void gambarHUD() {
   hint(DISABLE_DEPTH_TEST);
   camera();
@@ -21,12 +24,15 @@ void gambarHUD() {
   hint(ENABLE_DEPTH_TEST);
 }
 
+// Menggambar kotak informasi di pojok kiri atas.
+// Alur: gambar latar kotak gelap bergaris tepi -> tulis judul dan FPS -> tulis nama objek aktif, material, status jeda animasi, serta daftar kontrol.
 void gambarPanelObjek() {
   int x = 20;
   int y = 20;
   int w = 410;
   int h = 142;
 
+  // Kotak gelap semi-transparan dengan garis tepi agar tulisan selalu kontras dan mudah dibaca.
   fill(15, 20, 30, 228);
   stroke(124, 143, 166);
   strokeWeight(1);
@@ -51,6 +57,7 @@ void gambarPanelObjek() {
   textSize(12);
   text("Material: " + MATERIAL_OBJEK[objekTerpilih], x + 16, y + 58);
 
+  // Status animasi ditandai lewat teks (AKTIF/JEDA) sekaligus warna hijau/merah muda.
   String statusGerak = autoRotasi ? "AKTIF" : "JEDA";
   fill(autoRotasi ? color(110, 231, 183) : color(252, 165, 165));
   text("Animasi [Spasi]: " + statusGerak, x + 16, y + 80);
@@ -60,6 +67,8 @@ void gambarPanelObjek() {
   text("Zoom: Scroll |  Reset: [R]", x + 16, y + 120);
 }
 
+// Menggambar kotak pengaturan lampu di pojok kanan atas.
+// Alur: gambar latar kotak -> tulis judul -> cetak 4 baris status ON/OFF lampu memakai fungsi bantu -> tampilkan nama warna dan persentase kecerahan.
 void gambarPanelLampu() {
   int w = 330;
   int h = 178;
@@ -98,6 +107,8 @@ void gambarPanelLampu() {
   text(round(kecerahan * 100) + "%", x + w - 16, y + 148);
 }
 
+// Fungsi bantu untuk mencetak satu baris status agar tidak mengulang kode teks berkali-kali.
+// Alur: cetak nama tombol rata kiri, lalu cetak status ON (hijau) atau OFF (merah muda) rata kanan.
 void gambarBarisStatus(String label, String nilai, boolean aktif, int x, int y, int w) {
   textSize(12);
   fill(203, 213, 225);

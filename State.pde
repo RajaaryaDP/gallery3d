@@ -36,6 +36,8 @@ int indexWarna;
 int waktuLalu;
 float waktuAnimasi;
 
+// Menyiapkan 4 pilihan warna RGB untuk lampu titik (Putih, Emas, Biru Sian, Magenta).
+// Alur: dipanggil sekali dari setup() karena fungsi color() baru aman dipakai setelah program berjalan.
 void initPalette() {
   warnaLampu = new int[] {
     color(255, 250, 240),
@@ -45,11 +47,14 @@ void initPalette() {
   };
 }
 
+// Mengembalikan seluruh kondisi aplikasi ke posisi semula (dipanggil saat mulai dan saat tombol R ditekan).
+// Alur: pilih ulang Kubus Batik (indeks 0) -> kembalikan rotasi dan fokus ketiga objek -> nyalakan semua lampu ke setelan awal.
 void resetState() {
   objekTerpilih = 0;
   autoRotasi = true;
   zoomZ = 0;
 
+  // Atur ulang sudut awal tiap objek, hanya objek ke-0 yang langsung fokus (1.0).
   for (int i = 0; i < 3; i++) {
     rotX[i] = ROT_X_AWAL[i];
     rotY[i] = 0;
@@ -66,25 +71,33 @@ void resetState() {
   waktuAnimasi = 0;
 }
 
+// Memperbarui semua angka animasi berdasarkan selisih waktu (dt) agar kecepatan konsisten di semua laptop.
+// Alur: jika tidak dijeda, tambah waktu melayang, putar ketiga objek, dan gerakkan orbit lampu -> lalu geser nilai fokus secara halus.
 void updateSimulasi(float dt) {
   if (autoRotasi) {
     waktuAnimasi += dt;
+
+    // Objek yang sedang dipilih berputar lebih cepat (0.95) dibanding dua objek lain (0.45).
     for (int i = 0; i < 3; i++) {
       float omega = (i == objekTerpilih) ? 0.95 : 0.45;
       rotY[i] = (rotY[i] + omega * dt) % TWO_PI;
     }
+
+    // Geser sudut orbit lampu titik hanya jika lampu titik dan orbit sama-sama menyala.
     if (lampuPoint && orbitLampu) {
       sudutLampu = (sudutLampu + 1.15 * dt) % TWO_PI;
     }
   }
 
-  // Smoothly interpolate focus lift, depth, and scale when switching exhibits.
+  // Geser nilai fokus pelan-pelan mendekati 1 (jika dipilih) atau 0 (jika tidak) memakai lerp agar transisi mulus.
   for (int i = 0; i < 3; i++) {
     float target = (i == objekTerpilih) ? 1.0 : 0.0;
     fokus[i] = lerp(fokus[i], target, min(1.0, dt * 7.5));
   }
 }
 
+// Mengubah angka progres linear (0 sampai 1) menjadi kurva gerakan yang cepat di awal lalu melambat di akhir.
+// Alur: kunci nilai di rentang 0..1 agar aman, lalu hitung hasil lengkungan kuadratnya.
 float easeOutQuad(float t) {
   float c = constrain(t, 0.0, 1.0);
   return 1.0 - (1.0 - c) * (1.0 - c);
